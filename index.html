@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Prince GLORY STORE</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ===== GLOBAL FONT ===== */
+body{
+  font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+  letter-spacing:.2px;
+}
+
+/* headings / titles */
+h1,h2,h3,header h1{
+  font-family:'Orbitron',sans-serif;
+  letter-spacing:1px;
+}
+
+/* buttons */
+button,.buy-btn{
+  font-family:'Orbitron',sans-serif;
+  letter-spacing:.6px;
+  font-weight:600;
+}
+
+/* cards / text */
+.card,.admin-pad,.my-order-card{
+  font-family:'Inter',sans-serif;
+}
+</style>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+  <header>
+    <h1>RGX GLORY STORE</h1>
+    <p>Safe • Trusted • Manual Verified Delivery</p>
+  </header>
+
+  <section class="packages">
+
+    <div class="card">
+      <h2>90K Guild Glory</h2>
+      <div class="price">₹400</div>
+      <button class="buy-btn" onclick="openModal('90K Guild Glory', 400)">
+        BUY NOW
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>150K Guild Glory</h2>
+      <div class="price">₹600</div>
+      <button class="buy-btn" onclick="openModal('150K Guild Glory', 600)">
+        BUY NOW
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>Guild Level 1 → 7 MAX</h2>
+      <div class="price">₹700</div>
+      <button class="buy-btn" onclick="openModal('Level 1 → 7 MAX', 700)">
+        BUY NOW
+      </button>
+    </div>
+
+  </section>
+
+  <div class="trust-bar">
+    ✔ Trusted by Gamers &nbsp;•&nbsp; ✔ Manual Verification &nbsp;•&nbsp; ✔ Fast Approval
+  </div>
+
+  <section class="help">
+    <h3>Join our channels</h3>
+    <a href="https://t.me/panel02" target="_blank">Telegram Channel</a>
+    <a href="https://www.instagram.com/hydraff294?igsh=MTQ4cWxmdHRxM2syaA%3D%3D&utm_source=qr" target="_blank">Instagram</a>
+  </section>
+
+  <div class="modal" id="payment-modal">
+    <div class="modal-box">
+
+      <div class="close" onclick="closeModal()">✖</div>
+
+      <h3 id="modal-pkg">Package</h3>
+      <p id="modal-amt">Amount</p>
+
+      <input id="guild_uid"
+       placeholder="Enter Guild UID "
+       inputmode="numeric"
+       pattern="[0-9]*"
+       maxlength="15">
+      <select id="region"
+  style="margin-top:10px;width:100%;padding:12px;
+         border-radius:12px;background:#03101d;
+         color:#e9fcff;border:none">
+        <option value="">Select Region</option>
+        <option value="IND">India 🇮🇳</option>
+        <option value="BD">Bangladesh 🇧🇩</option>
+        <option value="SG">Singapore 🇸🇬</option>
+        <option value="BR">Brazil 🇧🇷</option>
+      </select>
+
+      <div style="margin-top:14px;font-size:14px;opacity:.85">
+        Pay via UPI:
+      </div>
+
+      <div style="margin-top:6px;display:flex;gap:8px;align-items:center">
+        <span id="upi-id">6203973592@naviaxis</span>
+        <button class="buy-btn" style="padding:6px 10px;font-size:12px"
+          onclick="copyUPI('6203973592@naviaxis')">
+          COPY
+        </button>
+      </div>
+
+      <div style="margin-top:14px;text-align:center">
+        <img src="phonepe-qr.png" alt="PhonePe QR"
+             style="width:200px;border-radius:12px">
+        <div style="font-size:13px;opacity:.8;margin-top:6px">
+          Scan & Pay via PhonePe
+        </div>
+      </div>
+
+      <input id="utr" placeholder="Enter Transaction / UTR ID">
+      <div style="margin-top:12px; margin-bottom:12px; text-align:left;">
+        <label style="font-size:12px; color:#00f7ff; margin-bottom:5px; display:block;">
+          📸 Upload Payment Screenshot
+        </label>
+        <input type="file" id="payment-screenshot" accept="image/*" 
+               style="width:100%; background:#02121c; color:#aaa; padding:8px; border:1px solid #00f7ff33; border-radius:8px; font-size:12px;">
+      </div>
+
+      <button class="submit-btn" onclick="submitOrder()">
+        SUBMIT PAYMENT
+      </button>
+
+      <div class="notice">
+        ❗ Enter correct details<br>
+        ❗ No Refund Policy<br>
+        ❗ Admin Manual Verification Required
+      </div>
+
+    </div>
+  </div>
+
+    <div class="modal" id="waiting-screen">
+    <div class="modal-box" style="text-align:center">
+      <h3>⏳ Order Submitted!</h3>
+      <p style="margin-top:8px;opacity:.8">
+        Your order has been received.<br>
+        Click OK to check status.
+      </p>
+
+      <div class="loader"></div>
+
+      <p style="font-size:13px;opacity:.7">
+        Do not refresh this page.
+      </p>
+
+      <button class="buy-btn" style="margin-top:20px" onclick="finishAndRedirect()">
+        OK
+      </button>
+    </div>
+  </div>
+
+<footer>
+    © 2026 Prince Glory Store
+  </footer>
+
+
+<style>
+/* ===== TEXT VISIBILITY FIX ===== */
+input, select, textarea {
+  color:#e9fcff !important;
+  background:#03101d !important;
+}
+
+/* ===== ADMIN KEY GLOW INPUT ===== */
+.admin-key-input{
+  width:100%;
+  max-width:320px;
+  padding:14px 16px;
+  margin-top:12px;
+  border-radius:14px;
+  border:1px solid #00f7ff;
+  background:#03101d;
+  color:#e9fcff;
+  font-size:15px;
+  outline:none;
+  box-shadow:
+    0 0 8px #00f7ff55,
+    inset 0 0 6px #00f7ff33;
+  transition:.25s ease;
+}
+.admin-key-input:focus{
+  box-shadow:
+    0 0 16px #00f7ffcc,
+    inset 0 0 10px #00f7ff55;
+}
+
+/* ===== ADMIN ORDER PAD ===== */
+.admin-pad{
+  border:1px solid #0ff3;
+  border-radius:16px;
+  padding:14px;
+  margin-bottom:14px;
+  background:#021826;
+}
+
+/* SMOOTH LOADER STYLE */
+.loader {
+  border: 5px solid rgba(0, 247, 255, 0.2);
+  border-radius: 50%;
+  border-top: 5px solid #00f7ff;
+  width: 50px;
+  height: 50px;
+  animation: spin 1s linear infinite;
+  margin: 20px auto;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.admin-pad small{opacity:.7}
+</style>
+
+<style>
+/* ===== ADMIN THEME ===== */
+.admin-pad{
+  background:#041826;
+  border:1px solid #00f7ff33;
+  border-radius:16px;
+  padding:14px;
+  margin-bottom:14px;
+  color:#e9fcff;
+  transition:.3s ease;
+}
+
+/* buttons */
+.admin-pad button{
+  margin-right:10px;
+  margin-top:10px;
+  padding:8px 16px;
+  border-radius:12px;
+  border:none;
+  cursor:pointer;
+  font-weight:600;
+}
+
+/* approve */
+.btn-approve{
+  background:#00ff9c;
+  color:#003b2a;
+  box-shadow:0 0 12px #00ff9c88;
+}
+.btn-approve:active{transform:scale(.92)}
+
+/* reject */
+.btn-reject{
+  background:#ff4d4d;
+  color:#3b0000;
+  box-shadow:0 0 12px #ff4d4d88;
+}
+.btn-reject:active{transform:scale(.92)}
+
+/* animations */
+.admin-pad.approved{
+  border-color:#00ff9c;
+  box-shadow:0 0 20px #00ff9caa;
+  animation:pop .35s ease;
+}
+.admin-pad.rejected{
+  border-color:#ff4d4d;
+  box-shadow:0 0 20px #ff4d4daa;
+  animation:shake .35s ease;
+}
+@keyframes pop{from{transform:scale(.92)}to{transform:scale(1)}}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-6px)}
+  75%{transform:translateX(6px)}
+}
+</style>
+
+<section class="help" id="admin-panel" style="margin-top:40px">
+  <h3>Admin Panel</h3>
+
+  <div id="admin-login-box">
+    <input id="admin-token"
+           type="password"
+           class="admin-key-input"
+           placeholder="Enter Admin Key">
+
+    <button type="button"
+            class="buy-btn"
+            style="margin-top:12px"
+            onclick="adminLogin()">
+      LOGIN
+    </button>
+  </div>
+
+  <div id="admin-dashboard" style="display:none;margin-top:25px">
+    <div id="admin-stats" style="margin-bottom:12px"></div>
+
+    <button type="button" class="buy-btn" onclick="document.getElementById('admin-dashboard').style.display='none';document.getElementById('admin-login-box').style.display='block'">
+      LOGOUT
+    </button>
+
+      <div style="margin-top:15px; margin-bottom:10px;">
+        <input type="text" id="search-input" onkeyup="searchOrders()" 
+               placeholder="🔍 Find UID or UTR..." 
+               style="width:100%; padding:10px; border-radius:10px; border:1px solid #00f7ff; background:#020a14; color:#fff; outline:none;">
+      </div>
+
+    <div id="admin-orders" style="margin-top:18px"></div>
+  </div>
+</section>
+<style>
+/* ===== TOP MY ORDERS BUTTON ===== */
+.top-btn{
+  position:fixed;
+  top:12px;
+  right:12px;
+  z-index:999;
+  padding:10px 16px;
+  border-radius:14px;
+  background:#021826;
+  border:1px solid #00f7ff;
+  color:#e9fcff;
+  box-shadow:0 0 14px #00f7ff66;
+  font-weight:600;
+}
+
+/* ===== MY ORDERS FULL PAGE ===== */
+#my-orders-page{
+  position:fixed;
+  inset:0;
+  background:#010b14;
+  z-index:1000;
+  display:none;
+  overflow:auto;
+  padding:20px;
+}
+
+/* ===== ORDER CARD ===== */
+.my-order-card{
+  border:1px solid #0ff3;
+  border-radius:18px;
+  padding:16px;
+  margin-bottom:16px;
+  background:#021826;
+}
+
+/* ===== STATUS BADGE ===== */
+.status{
+  display:inline-block;
+  padding:6px 14px;
+  border-radius:20px;
+  font-size:13px;
+  margin-top:8px;
+}
+.status.pending{background:#555;color:#fff}
+.status.approved{
+  background:#00ff9c;
+  color:#003b2a;
+  box-shadow:0 0 14px #00ff9c;
+}
+.status.rejected{
+  background:#ff4d4d;
+  color:#3b0000;
+  box-shadow:0 0 14px #ff4d4d;
+}
+
+/* ===== APPROVED GLOW ===== */
+.my-order-card.approved{
+  animation:glow 1.2s infinite alternate;
+}
+@keyframes glow{
+  from{box-shadow:0 0 10px #00ff9c55}
+  to{box-shadow:0 0 26px #00ff9c}
+}
+
+/* ===== HEADER BAR ===== */
+.my-orders-header{
+  position:sticky;
+  top:0;
+  background:#010b14;
+  padding-bottom:12px;
+  margin-bottom:16px;
+}
+</style>
+
+<button class="top-btn" onclick="openMyOrders()">
+  MY ORDERS
+</button>
+
+<div id="my-orders-page">
+  <div class="my-orders-header">
+    <button class="buy-btn" onclick="closeMyOrders()">⬅ BACK</button>
+    <h3 style="margin-top:12px">My Orders</h3>
+  </div>
+
+  <div id="my-orders-list"></div>
+</div>
+
+<style>
+.notice-wrap{
+  margin-top:50px;
+  padding:26px 20px;
+  background:#021826;
+  border-top:1px solid #00f7ff44;
+  text-align:center;
+  color:#d9f9ff;
+}
+
+.notice-wrap h3{
+  font-family:'Orbitron',sans-serif;
+  letter-spacing:1px;
+  margin-bottom:14px;
+  color:#7ffcff;
+}
+
+.notice-list{
+  max-width:720px;
+  margin:0 auto 22px;
+  text-align:left;
+  font-size:14px;
+  line-height:1.7;
+}
+
+.notice-list li{
+  margin-bottom:8px;
+}
+
+.support-box{
+  margin-top:18px;
+  padding-top:16px;
+  border-top:1px dashed #00f7ff55;
+  font-size:14px;
+}
+
+.support-links a{
+  display:inline-block;
+  margin:10px 8px 0;
+  padding:8px 16px;
+  border-radius:14px;
+  border:1px solid #00f7ff;
+  color:#e9fcff;
+  text-decoration:none;
+  font-weight:600;
+  box-shadow:0 0 12px #00f7ff55;
+}
+
+.support-links a:hover{
+  background:#00f7ff;
+  color:#021826;
+}
+
+.footer-bottom{
+  margin-top:28px;
+  font-size:12px;
+  opacity:.75;
+}
+</style>
+
+<section class="notice-wrap">
+
+  <h3>Important Notice</h3>
+
+  <ul class="notice-list">
+    <li>⚠️ Galat UTR dene par order cancel ho sakta hai.</li>
+    <li>⏳ Payment ke baad thoda wait kare.</li>
+    <li>✅ Admin confirmation ke baad hi Glory add hogi.</li>
+    <li>❌ Galat details dene par refund available nahi hai.</li>
+  </ul>
+
+  <div class="support-box">
+    <div><b>NEED HELP? 📞☎️</b></div>
+    <div><b>ㅤ</b></div>
+    <div>Contact Admin for any queries or support</div>
+    <div style="margin-top:6px;opacity:.85">
+      Support Time: <b>10 AM – 10 PM</b>
+    </div>
+
+    <div class="support-links">
+      <a href="#" onclick="alert('WhatsApp support coming soon')">WhatsApp</a>
+      <a href="https://t.me/RGX" target="_blank">Telegram</a>
+    </div>
+  </div>
+
+  <div style="clear:both; height:60px; width:100%;"></div>
+
+      <div class="margin-top:40px; padding:30px 10px; text-align:center; background:linear-gradient(to top, #000, transparent); border-top:1px solid #111;">
+        
+        <div style="font-family:'Orbitron', sans-serif; font-size:16px; font-weight:bold; color:#fff; letter-spacing:1px; margin-bottom:5px;">
+          RGX Glory Store
+        </div>
+
+        <div style="font-size:11px; color:#555; margin-bottom:20px;">
+          &copy; 2026 RGX Glory Store. All rights reserved.
+        </div>
+
+        <div class="powered-box">
+            <span style="font-size:10px; letter-spacing:2px; color:#888;">POWERED BY</span><br>
+            <span class="neon-text">RAHUL GAMERX 🥷🏻</span>
+        </div>
+
+        <div style="margin-top:10px; font-size:12px; font-weight:bold; letter-spacing:0.5px;">
+            <a href="https://t.me/RGXBHI" target="_blank" class="social-link" style="color:#0088cc;">TG - @Karanzeroday</a>
+            <span style="color:#333; margin:0 8px;">|</span>
+            <a href="https://instagram.com/rahulgamerx" target="_blank" class="social-link" style="color:#e1306c;">IG - KaranZeroDay</a>
+        </div>
+
+    </footer>
+
+    <style>
+        /* Neon Glowing Animation */
+        @keyframes neonGlow {
+        0% { 
+            text-shadow: 0 0 5px #00f7ff, 0 0 10px #00f7ff, 0 0 20px #00f7ff, 0 0 40px #00f7ff;
+            color: #fff;
+            filter: brightness(1.5);
+        }
+        50% { 
+            text-shadow: 0 0 2px #00f7ff, 0 0 5px #00f7ff, 0 0 15px #00f7ff;
+            color: #ccfcff;
+            filter: brightness(1.2);
+        }
+        100% { 
+            text-shadow: 0 0 5px #00f7ff, 0 0 10px #00f7ff, 0 0 20px #00f7ff, 0 0 40px #00f7ff;
+            color: #fff;
+            filter: brightness(1.5);
+        }
+    }
+
+        .neon-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            animation: neonGlow 1.5s infinite alternate;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .social-link { text-decoration: none; opacity: 0.8; transition: 0.3s; }
+        .social-link:hover { opacity: 1; text-shadow: 0 0 8px currentColor; }
+</style>
+    </div>
+    </div>
+
+
+</section>
+
+<script>
+    // -------------------------------------------
+    // 1. FIREBASE CONFIGURATION (🛑 PASTE HERE 🛑)
+    // -------------------------------------------
+    const firebaseConfig = {
+  apiKey: "AIzaSyAniYLBXgRSBjvKMiDZVXHzUeEkOxgrsy0",
+  authDomain: "karanzeroday-27cf5.firebaseapp.com",
+  databaseURL: "https://karanzeroday-27cf5-default-rtdb.firebaseio.com",
+  projectId: "karanzeroday-27cf5",
+  storageBucket: "karanzeroday-27cf5.firebasestorage.app",
+  messagingSenderId: "854447115632",
+  appId: "1:854447115632:web:14951432e2f88e42db93b5"
+};
+
+    // Initialize Firebase
+    if (!firebase.apps.length) {
+      try {
+        firebase.initializeApp(firebaseConfig);
+        var db = firebase.firestore();
+        console.log("🔥 Firebase Connected");
+      } catch (e) {
+        console.error("Firebase Config Error!");
+        alert("⚠️ IMPORTANT: Admin needs to paste Firebase Config in code line 475.");
+      }
+    } else {
+      var db = firebase.firestore();
+    }
+
+    // -------------------------------------------
+    // 2. DEVICE ID (For User Tracking)
+    // -------------------------------------------
+    function getDeviceID() {
+      let d = localStorage.getItem("glory_device_id");
+      if (!d) {
+        d = "USR-" + Math.random().toString(36).substr(2, 9).toUpperCase();
+        localStorage.setItem("glory_device_id", d);
+      }
+      return d;
+    }
+    const DEVICE_ID = getDeviceID();
+
+    // -------------------------------------------
+    // 3. UI FUNCTIONS (Modal/UPI)
+    // -------------------------------------------
+    let SELECTED_PACKAGE = "";
+    let SELECTED_AMOUNT = 0;
+
+    function openModal(pkg, amt) {
+      SELECTED_PACKAGE = pkg;
+      SELECTED_AMOUNT = amt;
+      document.getElementById("modal-pkg").innerText = pkg;
+      document.getElementById("modal-amt").innerText = "₹" + amt;
+      document.getElementById("payment-modal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("payment-modal").style.display = "none";
+    }
+
+    function copyUPI() {
+      navigator.clipboard.writeText(document.getElementById("upi-id").innerText);
+      alert("UPI ID Copied!");
+    }
+
+    // -------------------------------------------
+    // 4. SUBMIT ORDER (UPDATED FOR FIREBASE)
+    // -------------------------------------------
+    function submitOrder() {
+      const uid = document.getElementById("guild_uid").value.trim();
+      const reg = document.getElementById("region").value;
+      const utr = document.getElementById("utr").value.trim();
+      const fileInput = document.getElementById("payment-screenshot");
+
+      // 1. Basic Validation
+      if (!uid || !reg || !utr) { alert("Please fill UID, Region and UTR!"); return; }
+      if (fileInput.files.length === 0) { alert("Please upload Payment Screenshot!"); return; }
+
+      // 👇 2. UID VALIDATION (7 to 13 Digits) 👇
+      if (uid.length < 7 || uid.length > 13 || isNaN(uid)) {
+        alert("❌ Invalid Guild UID!\nUID must be between 7 to 13 digits.");
+        return;
+      }
+
+      // 👇 3. UTR VALIDATION (Only 12 Digits Allowed) 👇
+      if (utr.length !== 12 || isNaN(utr)) {
+        alert("❌ Invalid UTR!\nUTR must be exactly 12 Digits Number.");
+        return; // Galat UTR hai to yahi ruk jao
+      }
+
+      // Button Disable
+      const btn = document.querySelector(".submit-btn") || document.querySelector(".submit");
+      btn.innerText = "CHECKING UTR..."; btn.disabled = true;
+
+      // 🛑 4. Check UTR in Database First
+      db.collection("orders").where("utr", "==", utr).get().then((snapshot) => {
+        
+        if (!snapshot.empty) {
+          // ⚠️ Agar UTR mil gaya to Error dikhao
+          alert("❌ This UTR is ALREADY USED!\nPlease enter a valid new UTR.");
+          btn.innerText = "SUBMIT PAYMENT"; btn.disabled = false;
+          return; // Yahi rok do
+        }
+
+        // ✅ 5. Agar UTR naya hai, to Photo Process karo
+        btn.innerText = "UPLOADING...";
+        
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        
+        reader.onload = function(event) {
+          const img = new Image();
+          img.src = event.target.result;
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Photo Compress
+            const maxWidth = 500;
+            const scaleSize = maxWidth / img.width;
+            canvas.width = maxWidth;
+            canvas.height = img.height * scaleSize;
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.5);
+
+            // 6. Save to Database
+            db.collection("orders").add({
+              package: SELECTED_PACKAGE, 
+              amount: SELECTED_AMOUNT, 
+              guild_uid: uid, 
+              region: reg, 
+              utr: utr,
+              screenshot: dataUrl,
+              device_id: DEVICE_ID, 
+              status: "PENDING",
+              timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+              time_str: new Date().toLocaleString()
+            }).then(() => {
+              playUniqueSound('success');
+              document.getElementById("payment-modal").style.display = "none";
+              document.getElementById("waiting-screen").style.display = "flex";
+              btn.innerText = "SUBMIT PAYMENT"; btn.disabled = false;
+              
+              // Inputs saaf karo
+              document.getElementById("guild_uid").value = ""; 
+              document.getElementById("utr").value = "";
+              document.getElementById("payment-screenshot").value = "";
+            }).catch((e) => { 
+              alert("Error: " + e.message); 
+              btn.innerText = "SUBMIT PAYMENT"; btn.disabled = false; 
+            });
+          }
+        }
+
+      }).catch((error) => {
+        console.log("Error checking UTR: ", error);
+        alert("Network Error checking UTR.");
+        btn.innerText = "SUBMIT PAYMENT"; btn.disabled = false;
+      });
+    }
+
+    // -------------------------------------------
+    // 5. MY ORDERS (UPDATED FOR REALTIME)
+    // -------------------------------------------
+    function openMyOrders() {
+      document.getElementById("my-orders-page").style.display = "block";
+      
+      db.collection("orders")
+        .where("device_id", "==", DEVICE_ID)
+        .onSnapshot((snapshot) => {
+          const box = document.getElementById("my-orders-list");
+          
+          if (snapshot.empty) { 
+            box.innerHTML = "<div style='text-align:center;margin-top:50px;opacity:0.6'>No orders yet.</div>"; 
+            return; 
+          }
+          
+          let html = "";
+          snapshot.forEach((doc) => {
+            let o = doc.data();
+            let statusClass = o.status.toLowerCase();
+
+            html += `
+            <div class="my-order-card ${statusClass}">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                   <b style="font-size:15px; color:#fff;">${o.package}</b>
+                   <span style="font-size:11px; opacity:0.6;">${o.time_str || ''}</span>
+                </div>
+                
+                <div style="font-size:13px; line-height:1.6; color:#ccc;">
+                   💰 Price: <b style="color:#fff">₹${o.amount}</b><br>
+                   🆔 UID: ${o.guild_uid} (${o.region})<br>
+                   💸 UTR: <b style="color:#00f7ff">${o.utr}</b>
+                </div>
+
+                <div class="status ${statusClass}" style="margin-top:10px; display:inline-block;">
+                    ${o.status}
+                </div>
+                
+                ${o.status === 'APPROVED' ? '<div style="margin-top:8px; color:#00ff9c; font-size:12px; font-weight:bold;">🎉 Order Completed!</div>' : ''}
+                ${o.status === 'REJECTED' ? '<div style="margin-top:8px; color:#ff4d4d; font-size:12px; font-weight:bold;">❌ Request Rejected</div>' : ''}
+            </div>`;
+          });
+          box.innerHTML = html;
+      });
+    }
+
+    function closeMyOrders() { 
+      document.getElementById("my-orders-page").style.display = "none"; 
+    }
+
+    // -------------------------------------------
+    // 6. ADMIN LOGIN (UPDATED FOR FIREBASE SECURITY)
+    // -------------------------------------------
+    let adminUnsubscribe = null;
+
+    function adminLogin() {
+        const inputPass = document.getElementById("admin-token").value.trim();
+        const btn = document.querySelector("#admin-login-box button");
+
+        if (!inputPass) { alert("Enter Password"); return; }
+
+        btn.innerText = "CHECKING...";
+
+        // 🔐 TRICK: Hum password download nahi karenge.
+        // Hum check karenge ki kya "admin_access" me is password ke naam ka document hai?
+        
+        db.collection("admin_access").doc(inputPass).get().then((doc) => {
+            if (doc.exists) {
+                // ✅ PASSWORD SAHI HAI (Document Mil Gaya)
+                playUniqueSound('success'); // Sound
+                
+                document.getElementById("admin-dashboard").style.display = "block";
+                document.getElementById("admin-login-box").style.display = "none";
+                document.getElementById("admin-token").value = "";
+
+                loadAdminOrders(); // Orders Load karo
+                btn.innerText = "LOGIN";
+            } else {
+                // ❌ PASSWORD GALAT HAI (Document Nahi Mila)
+                playUniqueSound('deny'); // Sound
+                alert("❌ Wrong Password! Access Denied.");
+                btn.innerText = "LOGIN";
+            }
+        }).catch((error) => {
+            console.error("Login Error:", error);
+            alert("Connection Error.");
+            btn.innerText = "LOGIN";
+        });
+    }
+
+    // -------------------------------------------
+    // 7. ADMIN DASHBOARD (UPDATED FOR REALTIME)
+    // -------------------------------------------
+    function loadAdminOrders() {
+      // Listen to ALL orders in realtime
+      adminUnsubscribe = db.collection("orders")
+        .orderBy("timestamp", "desc")
+        .onSnapshot((snapshot) => {
+          const box = document.getElementById("admin-orders");
+          const stats = document.getElementById("admin-stats");
+          
+          let total = 0, pending = 0, approved = 0, rejected = 0;
+          let html = "";
+
+          snapshot.forEach((doc) => {
+            let o = doc.data();
+            let id = doc.id;
+            total++;
+            if(o.status === "PENDING") pending++;
+            if(o.status === "APPROVED") approved++;
+            if(o.status === "REJECTED") rejected++;
+
+            html += `
+              <div class="admin-pad ${o.status.toLowerCase()}">
+                <div style="display:flex;justify-content:space-between">
+                  <b>${o.package}</b>
+                  <b>₹${o.amount}</b>
+                </div>
+                <hr style="border-color:#00f7ff33;margin:8px 0">
+                <small>🆔 UID:</small> ${o.guild_uid} | ${o.region}<br>
+                <small>💸 UTR:</small> <span style="color:#00f7ff;font-weight:bold">${o.utr}</span><br>
+          ${o.screenshot ? `<br><div style="margin-top:10px"><img src="${o.screenshot}" style="width:100px; border-radius:8px; border:1px solid #fff; cursor:pointer;" onclick="window.open('${o.screenshot}')"> <br><span style="color:#00f7ff;font-size:10px;">(Tap to Zoom)</span></div>` : ''}
+
+                <small>📅 Time:</small> ${o.time_str}<br>
+                <small>⚡ Status:</small> <b>${o.status}</b><br><br>
+                
+                <button class="btn-approve" onclick="updateStatus('${id}', 'APPROVED')">APPROVE</button>
+                <button class="btn-reject" onclick="updateStatus('${id}', 'REJECTED')">REJECT</button>
+                <button onclick="deleteOrder('${id}')" style="background:#444;color:#fff;float:right">🗑️</button>
+              </div>
+            `;
+          });
+
+          stats.innerHTML = `📦 Total: ${total} | ⏳ Pending: ${pending} | ✅ Done: ${approved}`;
+          box.innerHTML = html;
+        });
+    }
+
+    function updateStatus(docId, newStatus) {
+      db.collection("orders").doc(docId).update({ status: newStatus });
+    }
+
+    function deleteOrder(docId) {
+      if(confirm("Delete this order permanently?")) {
+        db.collection("orders").doc(docId).delete();
+      }
+    }
+  // ===== NEW REDIRECT FUNCTION =====
+  function finishAndRedirect() {
+    document.getElementById("waiting-screen").style.display = "none";
+    openMyOrders();
+  }
+    // ===== SEARCH FUNCTION =====
+    function searchOrders() {
+      let filter = document.getElementById("search-input").value.toUpperCase();
+      let cards = document.getElementById("admin-orders").getElementsByClassName("admin-pad");
+
+      for (let i = 0; i < cards.length; i++) {
+        let text = cards[i].textContent || cards[i].innerText;
+        if (text.toUpperCase().indexOf(filter) > -1) {
+          cards[i].style.display = ""; // Dikhao
+        } else {
+          cards[i].style.display = "none"; // Chhupao
+        }
+      }
+    }
+
+</script>
+
+<audio id="sfx-cyber" src="https://www.soundjay.com/buttons/sounds/button-30.mp3" preload="auto"></audio>
+
+<audio id="sfx-lock" src="https://www.soundjay.com/buttons/sounds/button-16.mp3" preload="auto"></audio>
+
+<audio id="sfx-deny" src="https://www.soundjay.com/buttons/sounds/button-10.mp3" preload="auto"></audio>
+
+<audio id="sfx-success" src="https://www.soundjay.com/misc/sounds/magic-chime-01.mp3" preload="auto"></audio>
+
+<script>
+  // 🔊 UNIVERSAL SOUND PLAYER
+  function playUniqueSound(type) {
+    let audioId = '';
+    
+    if (type === 'cyber') audioId = 'sfx-cyber';
+    if (type === 'lock')  audioId = 'sfx-lock';
+    if (type === 'deny')  audioId = 'sfx-deny';
+    if (type === 'success') audioId = 'sfx-success';
+
+    const audio = document.getElementById(audioId);
+    if (audio) {
+      audio.currentTime = 0;
+      audio.volume = 0.5; // Awaz thodi smooth rakhi hai
+      audio.play().catch(e => console.warn("Sound blocked:", e));
+    }
+  }
+
+  // 🖱️ AUTO-DETECT BUTTON TYPE
+  document.addEventListener("DOMContentLoaded", () => {
+    const interactiveElements = document.querySelectorAll("button, .buy-btn, .submit-btn, a, .copy-btn, .close, input[type='file']");
+
+    interactiveElements.forEach(el => {
+      el.addEventListener("click", () => {
+        const txt = el.innerText ? el.innerText.toUpperCase() : "";
+        const cls = el.className ? el.className.toLowerCase() : "";
+
+        // ❌ NEGATIVE ACTIONS (Close, Delete, Reject)
+        if (cls.includes("close") || cls.includes("reject") || txt.includes("DELETE") || txt.includes("REJECT") || txt.includes("CANCEL")) {
+          playUniqueSound('deny');
+        }
+        // 🔒 HEAVY ACTIONS (Submit, Login, Copy, Pay)
+        else if (cls.includes("submit") || txt.includes("LOGIN") || txt.includes("COPY") || txt.includes("PAY") || txt.includes("UPLOAD")) {
+          playUniqueSound('lock');
+        }
+        // 🤖 NORMAL ACTIONS (Select, Links)
+        else {
+          playUniqueSound('cyber');
+        }
+      });
+    });
+  });
+</script>
+<audio id="hacker-bgm" src="https://files.catbox.moe/8g4ksm.m4a" loop></audio>
+
+<script>
+  document.addEventListener('click', function() {
+    var bgm = document.getElementById("hacker-bgm");
+    
+    // Sirf Music Bajega, Koi Dialogue Nahi
+    if(bgm.paused) {
+        bgm.volume = 1.0;
+        bgm.play().catch(function(e) {
+            console.log("Audio waiting...");
+        });
+    }
+  }); 
+</script>
+
+</body>
+</html>
+
